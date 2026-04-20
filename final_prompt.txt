@@ -1,0 +1,58 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: simplejson/simplejson
+- Local repo: /tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_claude-opus-4.6_2w7ap63s/repo  (read & edit files here)
+- Docker container: bugbash-669e5064  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Large integers no longer wrapped in quotes with bigint_as_string=True
+
+Hi, I just updated simplejson to the latest version and one of my API endpoints is returning broken data to our JavaScript frontend.
+
+We use `bigint_as_string=True` when serializing responses because some of our database IDs are very large numbers that JavaScript can't handle precisely. Before the update, those big IDs would come through as strings like `"9007199254740992"` so JS wouldn't mangle them. Now they're just coming through as bare numbers again — `9007199254740992` — which means JavaScript rounds them and our frontend is linking to the wrong records.
+
+It's only certain IDs that are affected. Smaller ones still seem fine. The really huge ones (like 10^18 and above) still get quoted, but there's a range of IDs right around the 9-quadrillion mark that used to be quoted and now aren't.
+
+I noticed this because our integration tests started failing after the upgrade — we round-trip JSON through a Node.js service and the IDs were coming back different. At first I thought it was a Node.js issue or maybe something with our HTTP layer, but I narrowed it down to simplejson by testing `dumps` directly in a Python shell.
+
+I'm doing something like:
+```python
+import simplejson as json
+result = json.dumps({"id": 9007199254740992}, bigint_as_string=True)
+```
+
+I expected the ID to be a string in the output but it's just a plain number now.
+
+Maybe some dependency changed or there was some kind of precision constant that got bumped? I'm on Python 3.11, Linux x86_64. Not sure if it matters but we also have the C extension installed.
+
+This is a pretty serious regression for us since it silently corrupts data. Would appreciate a look!
+
+## Setup (if needed)
+```bash
+docker exec bugbash-669e5064 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_claude-opus-4.6_2w7ap63s/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-669e5064 bash -c "cd /repo && python3 -m pytest simplejson/tests/test_bigint_as_string.py::TestBigintAsString::test_dicts simplejson/tests/test_bigint_as_string.py::TestBigintAsString::test_ints simplejson/tests/test_bigint_as_string.py::TestBigintAsString::test_lists -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_claude-opus-4.6_2w7ap63s/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_claude-opus-4.6_2w7ap63s/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-669e5064 bash -c "cd /repo && python3 -m pytest simplejson/tests/test_bigint_as_string.py::TestBigintAsString::test_dicts simplejson/tests/test_bigint_as_string.py::TestBigintAsString::test_ints simplejson/tests/test_bigint_as_string.py::TestBigintAsString::test_lists -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_claude-opus-4.6_2w7ap63s/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
