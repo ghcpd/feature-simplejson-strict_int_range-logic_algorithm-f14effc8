@@ -399,7 +399,7 @@ class JSONEncoder(object):
 
         key_memo = {}
         int_as_string_bitcount = (
-            54 if self.bigint_as_string else self.int_as_string_bitcount)
+            53 if self.bigint_as_string else self.int_as_string_bitcount)
         if (c_make_encoder is not None and self.indent is None
                 and not self.omit_none and not self.strict_int_range):
             _iterencode = c_make_encoder(

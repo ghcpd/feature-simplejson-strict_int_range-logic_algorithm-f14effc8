@@ -1,0 +1,878 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `015f4c6b-ac76-43e3-a264-299809bd25ca`  
+> - **Started:** 4/20/2026, 7:29:29 AM  
+> - **Duration:** 1m 25s  
+> - **Exported:** 4/20/2026, 7:30:55 AM  
+
+---
+
+<sub>⏱️ 2s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_29daf6ca.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 12s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_29daf6ca.txt.**
+
+/tmp/prompt_29daf6ca.txt
+
+<details>
+<summary>59 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: simplejson/simplejson
+7. - Local repo: /tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo  (read & edit files here)
+8. - Docker container: bugbash-5fc9e019  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Large integers no longer wrapped in quotes with bigint_as_string=True
+12. 
+13. Hi, I just updated simplejson to the latest version and one of my API endpoints is returning broken data to our JavaScript frontend.
+14. 
+15. We use `bigint_as_string=True` when serializing responses because some of our database IDs are very large numbers that JavaScript can't handle precisely. Before the update, those big IDs would come through as strings like `"9007199254740992"` so JS wouldn't mangle them. Now they're just coming through as bare numbers again — `9007199254740992` — which means JavaScript rounds them and our frontend is linking to the wrong records.
+16. 
+17. It's only certain IDs that are affected. Smaller ones still seem fine. The really huge ones (like 10^18 and above) still get quoted, but there's a range of IDs right around the 9-quadrillion mark that used to be quoted and now aren't.
+18. 
+19. I noticed this because our integration tests started failing after the upgrade — we round-trip JSON through a Node.js service and the IDs were coming back different. At first I thought it was a Node.js issue or maybe something with our HTTP layer, but I narrowed it down to simplejson by testing `dumps` directly in a Python shell.
+20. 
+21. I'm doing something like:
+22. ```python
+23. import simplejson as json
+24. result = json.dumps({"id": 9007199254740992}, bigint_as_string=True)
+25. ```
+26. 
+27. I expected the ID to be a string in the output but it's just a plain number now.
+28. 
+29. Maybe some dependency changed or there was some kind of precision constant that got bumped? I'm on Python 3.11, Linux x86_64. Not sure if it matters but we also have the C extension installed.
+30. 
+31. This is a pretty serious regression for us since it silently corrupts data. Would appreciate a look!
+32. 
+33. ## Setup (if needed)
+34. ```bash
+35. docker exec bugbash-5fc9e019 bash -c "cd /repo && pip install -e ."
+36. ```
+37. 
+38. ## Testing
+39. Files are bind-mounted — edits in /tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo are immediately visible
+40. in the container. No sync step is needed.
+41. ```bash
+42. docker exec bugbash-5fc9e019 bash -c "cd /repo && python3 -m pytest simplejson/tests/test_bigint_as_string.py::TestBigintAsString::test_dicts simplejson/tests/test_bigint_as_string.py::TestBigintAsString::test_ints simplejson/tests/test_bigint_as_string.py::TestBigintAsString::test_lists -xvs"
+43. ```
+44. 
+45. ## Workflow
+46. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo.
+47.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+48. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+49. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo.
+50. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+51.    docker exec bugbash-5fc9e019 bash -c "cd /repo && python3 -m pytest simplejson/tests/test_bigint_as_string.py::TestBigintAsString::test_dicts simplejson/tests/test_bigint_as_string.py::TestBigintAsString::test_ints simplejson/tests/test_bigint_as_string.py::TestBigintAsString::test_lists -xvs"
+52. 5. **Iterate** until all tests pass.
+53. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo && git diff` to output the final patch.
+54. 
+55. IMPORTANT:
+56. - Only modify files necessary to fix the bug.
+57. - Do NOT refactor or change unrelated code.
+58. - Ensure ALL existing tests still pass.
+59.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 12s</sub>
+
+### ✅ `bash`
+
+**Check repo status and deps image**
+
+$ git --no-pager status --short && echo "DEPS_IMAGE=$DEPS_IMAGE"
+
+```
+?? final_prompt.txt
+DEPS_IMAGE=
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### 💬 Copilot
+
+I’ve narrowed it to the integer serialization path and am patching the regression now.
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "bigint_as_string|int_as_string_bitcount|2147483647|9007199254740992|53",
+  "path": "/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo",
+  "output_mode": "content",
+  "glob": "simplejson/**",
+  "-n": true,
+  "head_limit": 300
+}
+```
+
+</details>
+
+<details>
+<summary>85 lines</summary>
+
+```
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/_speedups.c:700:    /* int_as_string_bitcount is not set: fast path, return as-is. */
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/_speedups.c:2498:        "int_as_string_bitcount",
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/_speedups.c:2511:    PyObject *int_as_string_bitcount, *item_sort_key, *encoding, *for_json;
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/_speedups.c:2534:        "O"  /* int_as_string_bitcount */
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/_speedups.c:2547:        &int_as_string_bitcount, &item_sort_key, &encoding, &for_json,
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/_speedups.c:2622:    if (PyInt_Check(int_as_string_bitcount) || PyLong_Check(int_as_string_bitcount)) {
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/_speedups.c:2624:        long int_as_string_bitcount_val = PyLong_AsLong(int_as_string_bitcount);
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/_speedups.c:2625:        if (int_as_string_bitcount_val == -1 && PyErr_Occurred())
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/_speedups.c:2627:        if (int_as_string_bitcount_val > 0 && int_as_string_bitcount_val < (long)long_long_bitsize) {
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/_speedups.c:2628:            int n = (int)int_as_string_bitcount_val;
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/_speedups.c:2645:                         "int_as_string_bitcount (%ld) must be greater than 0 and less than the number of bits of a `long long` type (%lu bits)",
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/_speedups.c:2646:                         int_as_string_bitcount_val, long_long_bitsize);
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/_speedups.c:2650:    else if (int_as_string_bitcount == Py_None) {
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/_speedups.c:2657:        PyErr_SetString(PyExc_TypeError, "int_as_string_bitcount must be None or an integer");
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/encoder.py:161:                 tuple_as_array=True, bigint_as_string=False,
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/encoder.py:163:                 int_as_string_bitcount=None, iterable_as_array=False,
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/encoder.py:225:        If bigint_as_string is true (not the default), ints 2**53 and higher
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/encoder.py:226:        or lower than -2**53 will be encoded as strings. This is to avoid the
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/encoder.py:229:        If int_as_string_bitcount is a positive number (n), then int of size
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/encoder.py:256:        values outside the safe range defined by *int_as_string_bitcount*
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/encoder.py:257:        (or *bigint_as_string*) will raise a ``ValueError`` instead of
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/encoder.py:273:        self.bigint_as_string = bigint_as_string
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/encoder.py:277:        self.int_as_string_bitcount = int_as_string_bitcount
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/encoder.py:401:        int_as_string_bitcount = (
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/encoder.py:402:            54 if self.bigint_as_string else self.int_as_string_bitcount)
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/encoder.py:410:                int_as_string_bitcount,
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/encoder.py:419:                int_as_string_bitcount,
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/encoder.py:471:        _int_as_string_bitcount, _item_sort_key,
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/encoder.py:499:    if (_int_as_string_bitcount is not None and
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/encoder.py:500:        (_int_as_string_bitcount <= 0 or
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/encoder.py:501:         not isinstance(_int_as_string_bitcount, integer_types))):
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/encoder.py:502:        raise TypeError("int_as_string_bitcount must be a positive integer")
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/encoder.py:518:            _int_as_string_bitcount is None
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/encoder.py:519:            or _int_as_string_bitcount < 1
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/encoder.py:520:            or (-(1 << _int_as_string_bitcount)
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/encoder.py:522:                (1 << _int_as_string_bitcount))
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/encoder.py:527:                "%d-bit representation" % (value, _int_as_string_bitcount))
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/__init__.py:159:         bigint_as_string=False, sort_keys=False, item_sort_key=None,
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/__init__.py:160:         for_json=False, ignore_nan=False, int_as_string_bitcount=None,
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/__init__.py:210:    If *bigint_as_string* is true (default: ``False``), ints 2**53 and higher
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/__init__.py:211:    or lower than -2**53 will be encoded as strings. This is to avoid the
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/__init__.py:216:    If *int_as_string_bitcount* is a positive number (n), then int of size
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/__init__.py:249:        and not bigint_as_string and not sort_keys
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/__init__.py:251:        and not ignore_nan and int_as_string_bitcount is None
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/__init__.py:267:            bigint_as_string=bigint_as_string,
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/__init__.py:272:            int_as_string_bitcount=int_as_string_bitcount,
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/__init__.py:287:          bigint_as_string=False, sort_keys=False, item_sort_key=None,
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/__init__.py:288:          for_json=False, ignore_nan=False, int_as_string_bitcount=None,
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/__init__.py:344:    If *bigint_as_string* is true (not the default), ints 2**53 and higher
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/__init__.py:345:    or lower than -2**53 will be encoded as strings. This is to avoid the
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/__init__.py:348:    If *int_as_string_bitcount* is a positive number (n), then int of size
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/__init__.py:381:        and not bigint_as_string and not sort_keys
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/__init__.py:383:        and not ignore_nan and int_as_string_bitcount is None
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/__init__.py:399:        bigint_as_string=bigint_as_string,
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/__init__.py:404:        int_as_string_bitcount=int_as_string_bitcount,
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/decoder.py:128:            if (_maxunicode > 65535 and
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_bitsize_int_as_string.py:24:                json.dumps, 0, int_as_string_bitcount=n)
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_bitsize_int_as_string.py:29:            json.loads(json.dumps(1 << 15, int_as_string_bitcount=16)),
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_bitsize_int_as_string.py:39:                json.loads(json.dumps(val, int_as_string_bitcount=31)),
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_bitsize_int_as_string.py:51:                json.loads(json.dumps(val, int_as_string_bitcount=31)))
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_bitsize_int_as_string.py:62:                json.loads(json.dumps(val, int_as_string_bitcount=31)))
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_bitsize_int_as_string.py:82:            json.dumps, BadInt(2**16), int_as_string_bitcount=15)
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_bitsize_int_as_string.py:93:                json.loads(json.dumps(val, int_as_string_bitcount=31)))
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_bitsize_int_as_string.py:113:                    json.loads(json.dumps(v, int_as_string_bitcount=n)),
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_bitsize_int_as_string.py:119:                    json.loads(json.dumps(v, int_as_string_bitcount=n)),
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_scanstring.py:28:        if sys.maxunicode == 65535:
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_scanstring.py:129:        if sys.maxunicode > 65535:
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_scanstring.py:183:        # https://gist.github.com/etrepum/5538443
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_scanstring.py:191:        # pair may be joined (in maxunicode > 65535 builds)
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_bigint_as_string.py:8:    # 2 ** 53 as 0! It manages to calculate 1 << 53 correctly.
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_bigint_as_string.py:10:              ((1 << 53) - 1, 9007199254740991),
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_bigint_as_string.py:11:              ((1 << 53), '9007199254740992'),
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_bigint_as_string.py:12:              ((1 << 53) + 1, '9007199254740993'),
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_bigint_as_string.py:14:              ((-1 << 53), '-9007199254740992'),
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_bigint_as_string.py:15:              ((-1 << 53) - 1, '-9007199254740993'),
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_bigint_as_string.py:16:              ((-1 << 53) + 1, -9007199254740991)]
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_bigint_as_string.py:19:        {"bigint_as_string": True},
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_bigint_as_string.py:20:        {"int_as_string_bitcount": 53}
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_unicode.py:127:        if sys.maxunicode > 65535:
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_unicode.py:150:        content = u"\u3053\u3093\u306b\u3061\u308f"
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_speedups.py:80:        self.assertRaises(ZeroDivisionError, test, 'bigint_as_string')
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_speedups.py:86:    def test_int_as_string_bitcount_overflow(self):
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_speedups.py:89:            encoder.JSONEncoder(int_as_string_bitcount=long_count).encode(0)
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_speedups.py:288:    def test_bigint_as_string_no_leak(self):
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_speedups.py:294:            lambda: simplejson.dumps(big, int_as_string_bitcount=31))
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### ✅ `glob`
+
+**/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo**
+
+"simplejson/**/*.{py,c,h}" in /tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo
+
+<details>
+<summary>46 matches</summary>
+
+```
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/errors.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/raw_json.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/compat.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/scanner.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/_speedups.c
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/__init__.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/decoder.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tool.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_scanstring.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_bigint_as_string.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_check_circular.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_pass3.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_unicode.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_encode_for_html.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_iterable.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_pass2.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_separators.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_dump.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_subclass.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_decode.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/_cibw_runner.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_speedups.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/_speedups_scan.h
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/encoder.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/ordered_dict.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_namedtuple.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_decimal.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_raw_json.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_indent.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_subinterpreters.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_str_subclass.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/_helpers.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_errors.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_tuple.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_recursion.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_default.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_tool.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_fail.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_pass1.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_item_sort_key.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_float.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_for_json.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/__init__.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_encode_basestring_ascii.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_bitsize_int_as_string.py
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/tests/test_free_threading.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/encoder.py.**
+
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/encoder.py (lines 380-540)
+
+<details>
+<summary>161 lines</summary>
+
+```
+380.                 text = 'Infinity'
+381.             elif o == _neginf:
+382.                 text = '-Infinity'
+383.             else:
+384.                 if type(o) != float:
+385.                     # See #118, do not trust custom str/repr
+386.                     o = float(o)
+387.                 if _float_precision is not None:
+388.                     return '%.*f' % (_float_precision, o)
+389.                 return _repr(o)
+390. 
+391.             if ignore_nan:
+392.                 text = 'null'
+393.             elif not allow_nan:
+394.                 raise ValueError(
+395.                     "Out of range float values are not JSON compliant: " +
+396.                     repr(o))
+397. 
+398.             return text
+399. 
+400.         key_memo = {}
+401.         int_as_string_bitcount = (
+402.             54 if self.bigint_as_string else self.int_as_string_bitcount)
+403.         if (c_make_encoder is not None and self.indent is None
+404.                 and not self.omit_none and not self.strict_int_range):
+405.             _iterencode = c_make_encoder(
+406.                 markers, self.default, _encoder, self.indent,
+407.                 self.key_separator, self.item_separator, self.sort_keys,
+408.                 self.skipkeys, self.allow_nan, key_memo, self.use_decimal,
+409.                 self.namedtuple_as_object, self.tuple_as_array,
+410.                 int_as_string_bitcount,
+411.                 self.item_sort_key, self.encoding, self.for_json,
+412.                 self.ignore_nan, decimal.Decimal, self.iterable_as_array)
+413.         else:
+414.             _iterencode = _make_iterencode(
+415.                 markers, self.default, _encoder, self.indent, floatstr,
+416.                 self.key_separator, self.item_separator, self.sort_keys,
+417.                 self.skipkeys, self.use_decimal,
+418.                 self.namedtuple_as_object, self.tuple_as_array,
+419.                 int_as_string_bitcount,
+420.                 self.item_sort_key, self.encoding, self.for_json,
+421.                 self.iterable_as_array,
+422.                 _omit_none=self.omit_none,
+423.                 _strict_int_range=self.strict_int_range,
+424.                 Decimal=decimal.Decimal)
+425.         try:
+426.             return _iterencode(o, 0)
+427.         finally:
+428.             key_memo.clear()
+429. 
+430. 
+431. class JSONEncoderForHTML(JSONEncoder):
+432.     """An encoder that produces JSON safe to embed in HTML.
+433. 
+434.     To embed JSON content in, say, a script tag on a web page, the
+435.     characters &, < and > should be escaped. They cannot be escaped
+436.     with the usual entities (e.g. &amp;) because they are not expanded
+437.     within <script> tags.
+438. 
+439.     This class also escapes the line separator and paragraph separator
+440.     characters U+2028 and U+2029, irrespective of the ensure_ascii setting,
+441.     as these characters are not valid in JavaScript strings (see
+442.     http://timelessrepo.com/json-isnt-a-javascript-subset).
+443.     """
+444. 
+445.     def encode(self, o):
+446.         # Override JSONEncoder.encode because it has hacks for
+447.         # performance that make things more complicated.
+448.         chunks = self.iterencode(o)
+449.         if self.ensure_ascii:
+450.             return ''.join(chunks)
+451.         else:
+452.             return u''.join(chunks)
+453. 
+454.     def iterencode(self, o):
+455.         chunks = super(JSONEncoderForHTML, self).iterencode(o)
+456.         for chunk in chunks:
+457.             chunk = chunk.replace('&', '\\u0026')
+458.             chunk = chunk.replace('<', '\\u003c')
+459.             chunk = chunk.replace('>', '\\u003e')
+460. 
+461.             if not self.ensure_ascii:
+462.                 chunk = chunk.replace(u'\u2028', '\\u2028')
+463.                 chunk = chunk.replace(u'\u2029', '\\u2029')
+464. 
+465.             yield chunk
+466. 
+467. 
+468. def _make_iterencode(markers, _default, _encoder, _indent, _floatstr,
+469.         _key_separator, _item_separator, _sort_keys, _skipkeys,
+470.         _use_decimal, _namedtuple_as_object, _tuple_as_array,
+471.         _int_as_string_bitcount, _item_sort_key,
+472.         _encoding,_for_json,
+473.         _iterable_as_array,
+474.         _omit_none=False,
+475.         _strict_int_range=False,
+476.         ## HACK: hand-optimized bytecode; turn globals into locals
+477.         _PY3=PY3,
+478.         ValueError=ValueError,
+479.         string_types=string_types,
+480.         Decimal=None,
+481.         dict=dict,
+482.         _dict_types=_dict_types,
+483.         float=float,
+484.         id=id,
+485.         integer_types=integer_types,
+486.         isinstance=isinstance,
+487.         list=list,
+488.         str=str,
+489.         tuple=tuple,
+490.         iter=iter,
+491.     ):
+492.     if _use_decimal and Decimal is None:
+493.         Decimal = decimal.Decimal
+494.     if _item_sort_key and not callable(_item_sort_key):
+495.         raise TypeError("item_sort_key must be None or callable")
+496.     elif _sort_keys and not _item_sort_key:
+497.         _item_sort_key = itemgetter(0)
+498. 
+499.     if (_int_as_string_bitcount is not None and
+500.         (_int_as_string_bitcount <= 0 or
+501.          not isinstance(_int_as_string_bitcount, integer_types))):
+502.         raise TypeError("int_as_string_bitcount must be a positive integer")
+503. 
+504.     def call_method(obj, method_name):
+505.         method = getattr(obj, method_name, None)
+506.         if callable(method):
+507.             try:
+508.                 return (method(),)
+509.             except TypeError:
+510.                 pass
+511.         return None
+512. 
+513.     def _encode_int(value):
+514.         if type(value) not in integer_types:
+515.             # See #118, do not trust custom str/repr
+516.             value = int(value)
+517.         in_safe_range = (
+518.             _int_as_string_bitcount is None
+519.             or _int_as_string_bitcount < 1
+520.             or (-(1 << _int_as_string_bitcount)
+521.                 < value <
+522.                 (1 << _int_as_string_bitcount))
+523.         )
+524.         if _strict_int_range and not in_safe_range:
+525.             raise ValueError(
+526.                 "Integer %d is outside the safe range for "
+527.                 "%d-bit representation" % (value, _int_as_string_bitcount))
+528.         if in_safe_range:
+529.             return str(value)
+530.         return '"' + str(value) + '"'
+531. 
+532.     def _iterencode_list(lst, _current_indent_level):
+533.         if not lst:
+534.             yield '[]'
+535.             return
+536.         if markers is not None:
+537.             markerid = id(lst)
+538.             if markerid in markers:
+539.                 raise ValueError("Circular reference detected")
+540.             markers[markerid] = lst
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/_speedups.c.**
+
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/_speedups.c (lines 650-740)
+
+<details>
+<summary>91 lines</summary>
+
+```
+650.      * compared to a single concatenated string.
+651.      */
+652.     if (nsmall < 100000)
+653.         return 0;
+654.     return flush_accumulator(state, acc);
+655. }
+656. 
+657. static PyObject *
+658. JSON_Accu_FinishAsList(_speedups_state *state, JSON_Accu *acc)
+659. {
+660.     int ret;
+661.     PyObject *res;
+662. 
+663.     ret = flush_accumulator(state, acc);
+664.     Py_CLEAR(acc->small_strings);
+665.     if (ret) {
+666.         Py_CLEAR(acc->large_strings);
+667.         return NULL;
+668.     }
+669.     res = acc->large_strings;
+670.     acc->large_strings = NULL;
+671.     if (res == NULL)
+672.         return PyList_New(0);
+673.     return res;
+674. }
+675. 
+676. static void
+677. JSON_Accu_Destroy(JSON_Accu *acc)
+678. {
+679.     /* Safe to call unconditionally, including after JSON_Accu_FinishAsList
+680.      * (which clears small_strings and transfers ownership of
+681.      * large_strings to its return value). Py_CLEAR handles the NULL
+682.      * case, so repeat calls are no-ops. */
+683.     Py_CLEAR(acc->small_strings);
+684.     Py_CLEAR(acc->large_strings);
+685. }
+686. #endif /* PY_VERSION_HEX >= 0x030E0000 */
+687. 
+688. static int
+689. IS_DIGIT(JSON_UNICHR c)
+690. {
+691.     return c >= '0' && c <= '9';
+692. }
+693. 
+694. static PyObject *
+695. maybe_quote_bigint(PyEncoderObject* s, PyObject *encoded, PyObject *obj)
+696. {
+697.     int ge, le;
+698.     PyObject *quoted;
+699. 
+700.     /* int_as_string_bitcount is not set: fast path, return as-is. */
+701.     if (s->max_long_size == Py_None || s->min_long_size == Py_None)
+702.         return encoded;
+703. 
+704.     ge = PyObject_RichCompareBool(obj, s->max_long_size, Py_GE);
+705.     if (ge < 0) {
+706.         Py_DECREF(encoded);
+707.         return NULL;
+708.     }
+709.     le = PyObject_RichCompareBool(obj, s->min_long_size, Py_LE);
+710.     if (le < 0) {
+711.         Py_DECREF(encoded);
+712.         return NULL;
+713.     }
+714.     if (!(ge || le))
+715.         return encoded;
+716. 
+717. #if PY_MAJOR_VERSION >= 3
+718.     quoted = PyUnicode_FromFormat("\"%U\"", encoded);
+719. #else
+720.     quoted = PyString_FromFormat("\"%s\"", PyString_AsString(encoded));
+721. #endif
+722.     Py_DECREF(encoded);
+723.     return quoted;
+724. }
+725. 
+726. /* Stringify an int/long to its JSON decimal form. For int/long subclasses
+727.  * we first normalize through PyLong_Type so custom __str__ / __repr__
+728.  * overrides don't inject garbage into the JSON output (see #118). */
+729. static PyObject *
+730. encoder_long_to_str(PyObject *obj)
+731. {
+732.     PyObject *encoded;
+733.     PyObject *tmp;
+734.     if (PyInt_CheckExact(obj) || PyLong_CheckExact(obj))
+735.         return PyObject_Str(obj);
+736.     tmp = PyObject_CallOneArg((PyObject *)&PyLong_Type, obj);
+737.     if (tmp == NULL)
+738.         return NULL;
+739.     encoded = PyObject_Str(tmp);
+740.     Py_DECREF(tmp);
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/_speedups.c.**
+
+/tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/_speedups.c (lines 2600-2665)
+
+<details>
+<summary>66 lines</summary>
+
+```
+2600.     s->key_memo = key_memo;
+2601.     s->fast_encode = (PyCFunction_Check(s->encoder) && PyCFunction_GetFunction(s->encoder) == (PyCFunction)py_encode_basestring_ascii);
+2602.     is_true = PyObject_IsTrue(ignore_nan);
+2603.     if (is_true < 0)
+2604.         goto bail;
+2605.     s->allow_or_ignore_nan = is_true ? JSON_IGNORE_NAN : 0;
+2606.     is_true = PyObject_IsTrue(allow_nan);
+2607.     if (is_true < 0)
+2608.         goto bail;
+2609.     s->allow_or_ignore_nan |= is_true ? JSON_ALLOW_NAN : 0;
+2610.     s->use_decimal = PyObject_IsTrue(use_decimal);
+2611.     if (s->use_decimal < 0)
+2612.         goto bail;
+2613.     s->namedtuple_as_object = PyObject_IsTrue(namedtuple_as_object);
+2614.     if (s->namedtuple_as_object < 0)
+2615.         goto bail;
+2616.     s->tuple_as_array = PyObject_IsTrue(tuple_as_array);
+2617.     if (s->tuple_as_array < 0)
+2618.         goto bail;
+2619.     s->iterable_as_array = PyObject_IsTrue(iterable_as_array);
+2620.     if (s->iterable_as_array < 0)
+2621.         goto bail;
+2622.     if (PyInt_Check(int_as_string_bitcount) || PyLong_Check(int_as_string_bitcount)) {
+2623.         static const unsigned long long_long_bitsize = sizeof(long long) * CHAR_BIT;
+2624.         long int_as_string_bitcount_val = PyLong_AsLong(int_as_string_bitcount);
+2625.         if (int_as_string_bitcount_val == -1 && PyErr_Occurred())
+2626.             goto bail;
+2627.         if (int_as_string_bitcount_val > 0 && int_as_string_bitcount_val < (long)long_long_bitsize) {
+2628.             int n = (int)int_as_string_bitcount_val;
+2629.             /* Compute 2^n as unsigned (well-defined for n < 64) and
+2630.              * -(2^n) as signed without UB. Naive "-1LL << n" is a
+2631.              * shift of a negative value, which is undefined, and
+2632.              * "-(1LL << n)" overflows when n == 63. The expression
+2633.              * below avoids both: (1ULL << n) - 1 is always >= 0, so
+2634.              * negating it and subtracting 1 stays in range and
+2635.              * produces LLONG_MIN at n == 63. */
+2636.             s->max_long_size = PyLong_FromUnsignedLongLong(1ULL << n);
+2637.             s->min_long_size = PyLong_FromLongLong(
+2638.                 -(long long)((1ULL << n) - 1ULL) - 1LL);
+2639.             if (s->min_long_size == NULL || s->max_long_size == NULL) {
+2640.                 goto bail;
+2641.             }
+2642.         }
+2643.         else {
+2644.             PyErr_Format(PyExc_TypeError,
+2645.                          "int_as_string_bitcount (%ld) must be greater than 0 and less than the number of bits of a `long long` type (%lu bits)",
+2646.                          int_as_string_bitcount_val, long_long_bitsize);
+2647.             goto bail;
+2648.         }
+2649.     }
+2650.     else if (int_as_string_bitcount == Py_None) {
+2651.         Py_INCREF(Py_None);
+2652.         s->max_long_size = Py_None;
+2653.         Py_INCREF(Py_None);
+2654.         s->min_long_size = Py_None;
+2655.     }
+2656.     else {
+2657.         PyErr_SetString(PyExc_TypeError, "int_as_string_bitcount must be None or an integer");
+2658.         goto bail;
+2659.     }
+2660.     if (item_sort_key != Py_None) {
+2661.         if (!PyCallable_Check(item_sort_key)) {
+2662.             PyErr_SetString(PyExc_TypeError, "item_sort_key must be None or callable");
+2663.             goto bail;
+2664.         }
+2665.     }
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 40s</sub>
+
+### 💬 Copilot
+
+I found an off-by-one boundary in the safe-integer cutoff; validating that against the failing cases now.
+
+---
+
+<sub>⏱️ 41s</sub>
+
+### ✅ `bash`
+
+**Reproduce bigint regression in container**
+
+$ docker exec bugbash-5fc9e019 bash -lc 'cd /repo && python3 -m pytest simplejson/tests/test_bigint_as_string.py::TestBigintAsString::test_dicts simplejson/tests/test_bigint_as_string.py::TestBigintAsString::test_ints simplejson/tests/test_bigint_as_string.py::TestBigintAsString::test_lists -xvs'
+
+<details>
+<summary>32 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.11.15, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+collecting ... collected 3 items
+
+simplejson/tests/test_bigint_as_string.py::TestBigintAsString::test_dicts FAILED
+
+=================================== FAILURES ===================================
+________________________ TestBigintAsString.test_dicts _________________________
+
+self = <simplejson.tests.test_bigint_as_string.TestBigintAsString testMethod=test_dicts>
+
+    def test_dicts(self):
+        for opts in self.options:
+            for val, expect in self.values:
+                val = {'k': val}
+                expect = {'k': expect}
+                self.assertEqual(
+                    val,
+                    json.loads(json.dumps(val)))
+>               self.assertEqual(
+                    expect,
+                    json.loads(json.dumps(val, **opts)))
+E               AssertionError: {'k': '9007199254740992'} != {'k': 9007199254740992}
+E               - {'k': '9007199254740992'}
+E               ?       -                -
+E               
+E               + {'k': 9007199254740992}
+
+simplejson/tests/test_bigint_as_string.py:53: AssertionError
+=========================== short test summary info ============================
+FAILED simplejson/tests/test_bigint_as_string.py::TestBigintAsString::test_dicts
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.04s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 50s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/encoder.py\n@@\n-        int_as_string_bitcount = (\n-            54 if self.bigint_as_string else self.int_as_string_bitcount)\n+        int_as_string_bitcount = (\n+            53 if self.bigint_as_string else self.int_as_string_bitcount)\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo/simplejson/encoder.py
+```
+
+
+---
+
+<sub>⏱️ 1m 1s</sub>
+
+### 💬 Copilot
+
+The boundary fix is in; I’m running the JSON encoder checks end-to-end now.
+
+---
+
+<sub>⏱️ 1m 2s</sub>
+
+### ✅ `bash`
+
+**Run bigint-related tests in container**
+
+$ docker exec bugbash-5fc9e019 bash -lc 'cd /repo && python3 -m pytest simplejson/tests/test_bigint_as_string.py::TestBigintAsString::test_dicts simplejson/tests/test_bigint_as_string.py::TestBigintAsString::test_ints simplejson/tests/test_bigint_as_string.py::TestBigintAsString::test_lists simplejson/tests/test_bitsize_int_as_string.py -xvs'
+
+<details>
+<summary>19 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.11.15, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+collecting ... collected 11 items
+
+simplejson/tests/test_bigint_as_string.py::TestBigintAsString::test_dicts PASSED
+simplejson/tests/test_bigint_as_string.py::TestBigintAsString::test_ints PASSED
+simplejson/tests/test_bigint_as_string.py::TestBigintAsString::test_lists PASSED
+simplejson/tests/test_bitsize_int_as_string.py::TestBitSizeIntAsString::test_boundary_at_max_bitcount PASSED
+simplejson/tests/test_bitsize_int_as_string.py::TestBitSizeIntAsString::test_comparison_error_propagated PASSED
+simplejson/tests/test_bitsize_int_as_string.py::TestBitSizeIntAsString::test_dict_keys PASSED
+simplejson/tests/test_bitsize_int_as_string.py::TestBitSizeIntAsString::test_dicts PASSED
+simplejson/tests/test_bitsize_int_as_string.py::TestBitSizeIntAsString::test_ints PASSED
+simplejson/tests/test_bitsize_int_as_string.py::TestBitSizeIntAsString::test_ints_outside_range_fails PASSED
+simplejson/tests/test_bitsize_int_as_string.py::TestBitSizeIntAsString::test_invalid_counts PASSED
+simplejson/tests/test_bitsize_int_as_string.py::TestBitSizeIntAsString::test_lists PASSED
+
+============================== 11 passed in 0.03s ==============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 9s</sub>
+
+### ✅ `bash`
+
+**Run full simplejson test runner in container**
+
+$ docker exec bugbash-5fc9e019 bash -lc 'cd /repo && python3 -m simplejson.tests._cibw_runner .'
+
+<details>
+<summary>5 lines</summary>
+
+```
+.......sssssssssssssssssssss.................................................sss............................................................................................................ssssss........................ssssssssssssssssssssssssssss.................................................sss...................................................ssss.....................................................ssssss........................
+----------------------------------------------------------------------
+Ran 436 tests in 0.940s
+
+OK (skipped=71)
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 16s</sub>
+
+### ✅ `bash`
+
+**Show final patch diff**
+
+$ cd /tmp/bugbash_feature-simplejson-strict_int_range-logic_algorithm-f14effc8_goldeneye_t5ukhw70/repo && git --no-pager diff
+
+<details>
+<summary>13 lines</summary>
+
+```diff
+diff --git a/simplejson/encoder.py b/simplejson/encoder.py
+index d83db82..5c5f205 100644
+--- a/simplejson/encoder.py
++++ b/simplejson/encoder.py
+@@ -399,7 +399,7 @@ class JSONEncoder(object):
+ 
+         key_memo = {}
+         int_as_string_bitcount = (
+-            54 if self.bigint_as_string else self.int_as_string_bitcount)
++            53 if self.bigint_as_string else self.int_as_string_bitcount)
+         if (c_make_encoder is not None and self.indent is None
+                 and not self.omit_none and not self.strict_int_range):
+             _iterencode = c_make_encoder(
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 25s</sub>
+
+### 💬 Copilot
+
+Fixed: `bigint_as_string=True` now wraps integers at the correct JavaScript-safe boundary again. The regression was an off-by-one cutoff in `simplejson/encoder.py` (`54` bits instead of `53`), which left values in the unsafe `[2**53, 2**54)` range unquoted; restoring the 53-bit threshold brings IDs like `9007199254740992` back to `"9007199254740992"`.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
